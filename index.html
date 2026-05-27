@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Defensa Trigonométrica Móvil - Modo Relámpago</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0b0f19;
+            color: #f1f5f9;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+        .container {
+            width: 100%;
+            max-width: 420px;
+            background: #1e293b;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            position: relative;
+            min-height: 590px;
+        }
+        h1 {
+            color: #38bdf8;
+            margin: 0 0 5px 0;
+            text-align: center;
+            font-size: 1.3em;
+        }
+        .student-info {
+            text-align: center;
+            font-size: 0.9em;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            background: #0f172a;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-weight: bold;
+            font-size: 1.1em;
+            border: 1px solid #334155;
+        }
+        .nota-val {
+            color: #22c55e;
+            font-size: 1.2em;
+        }
+        .canvas-container {
+            background: radial-gradient(circle, #1e1b4b 0%, #020617 100%);
+            border: 2px solid #475569;
+            border-radius: 10px;
+            overflow: hidden;
+            width: 100%;
+            position: relative;
+            aspect-ratio: 1 / 1;
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        /* Barra de Tiempo Superior */
+        .timer-bar-container {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 6px;
+            background: #334155;
+            z-index: 5;
+        }
+        #timerBar {
+            width: 100%; height: 100%;
+            background: #f43f5e;
+            transition: width 0.1s linear;
+        }
+
+        .panel-controles {
+            background: #0f172a;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            margin-top: 10px;
+        }
+        .slider-group {
+            margin-bottom: 12px;
+        }
+        label {
+            display: block;
+            font-size: 0.85em;
+            color: #94a3b8;
+            margin-bottom: 2px;
+            font-weight: bold;
+        }
+        .slider-data {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 15px;
+            background: #334155;
+            border-radius: 5px;
+            outline: none;
+            margin-top: 5px;
+            accent-color: #38bdf8;
+        }
+        .val-display {
+            font-family: monospace;
+            font-size: 1.1em;
+            color: #f59e0b;
+            font-weight: bold;
+        }
+        .live-math {
+            background: #1e293b;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.85em;
+            border-left: 4px solid #38bdf8;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        .math-line {
+            display: flex;
+            justify-content: space-between;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        button:active {
+            background: #059669;
+        }
+
+        .screen-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #0f172a;
+            border-radius: 12px;
+            z-index: 20;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .screen-overlay input[type="text"] {
+            width: 85%;
+            padding: 12px;
+            background: #1e293b;
+            border: 2px solid #475569;
+            color: white;
+            border-radius: 8px;
+            font-size: 1.1em;
+            text-align: center;
+            margin: 20px 0;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        .screen-overlay input:focus { border-color: #38bdf8; outline: none; }
+
+        #diploma {
+            display: none;
+            background: rgba(15, 23, 42, 0.98);
+            border: 4px double #eab308;
+        }
+        .diploma-box {
+            border: 2px solid #eab308;
+            padding: 15px;
+            border-radius: 8px;
+            background: #1e293b;
+            width: 100%;
+        }
+        .diploma-box h2 {
+            color: #eab308;
+            margin-top: 0;
+            font-family: 'Georgia', serif;
+            font-size: 1.5em;
+        }
+        .student-name {
+            font-size: 1.3em;
+            color: #38bdf8;
+            margin: 12px 0;
+            font-weight: bold;
+            text-decoration: underline;
+            text-transform: uppercase;
+        }
+        .diploma-btn { background: #eab308; color: #0f172a; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="startScreen" class="screen-overlay">
+        <h2 style="color: #38bdf8; margin-bottom: 5px;">🚀 Misión Relámpago</h2>
+        <p style="color: #94a3b8; font-size: 0.9em; padding: 0 10px;">¡Tienes solo 4 segundos por objetivo para ajustar y disparar!</p>
+        <input type="text" id="nameInput" placeholder="Tu Nombre Completo" autocomplete="off">
+        <button id="startBtn" style="width: 85%;">Iniciar Desafío ⚡</button>
+    </div>
+
+    <h1>☄️ Defensa Trigonométrica</h1>
+    <div class="student-info">Cadete: <span id="displayName">Estudiante</span></div>
+    
+    <div class="score-board">
+        <span>Aciertos: <span id="hits">0</span>/10</span>
+        <span>Nota: <span id="nota" class="nota-val">0.0</span></span>
+    </div>
+
+    <div class="canvas-container">
+        <div class="timer-bar-container"><div id="timerBar"></div></div>
+
+        <canvas id="spaceCanvas" width="400" height="400"></canvas>
+        
+        <div id="diploma" class="screen-overlay">
+            <div class="diploma-box">
+                <h2>🏆 DIPLOMA DE HONOR</h2>
+                <p style="font-size:0.9em;">Se otorga con distinción especial al cadete:</p>
+                <div id="certName" class="student-name">NOMBRE</div>
+                <p style="font-size:0.85em; line-height:1.4;">Por demostrar reflejos matemáticos de élite en las funciones <b>Seno, Coseno y Tangente</b> bajo presión de tiempo, logrando una nota de <b>5.0</b>.</p>
+                <hr style="border:0; border-top: 1px solid #eab308; margin: 15px 0 10px 0;">
+                <p style="font-size:0.75em; color:#94a3b8; margin:0;">Misión Cumplida Exitosamente 🌌</p>
+            </div>
+            <button class="diploma-btn" onclick="reiniciarJuego()" style="width: 90%;">Volver a Jugar 🔄</button>
+        </div>
+    </div>
+
+    <div class="panel-controles">
+        <div class="slider-group">
+            <div class="slider-data">
+                <label for="angleSlider">Ángulo de Elevación (θ):</label>
+                <span class="val-display" id="angleOut">30°</span>
+            </div>
+            <input type="range" id="angleSlider" min="5" max="88" step="1" value="30">
+        </div>
+
+        <div class="slider-group">
+            <div class="slider-data">
+                <label for="hypSlider">Longitud del Rayo (Hipotenusa):</label>
+                <span class="val-display" id="hypOut">180m</span>
+            </div>
+            <input type="range" id="hypSlider" min="50" max="360" step="2" value="180">
+        </div>
+
+        <div class="live-math">
+            <div class="math-line" style="color: #22c55e;"><span>Base X (Adyacente):</span> <span id="mathX">0</span>m</div>
+            <div class="math-line" style="color: #ec4899;"><span>Altura Y (Opuesto):</span> <span id="mathY">0</span>m</div>
+            <div class="math-line" style="color: #a78bfa;"><span>Pitágoras (X² + Y²):</span> <span id="mathPit">0</span></div>
+            <hr style="border:0; border-top: 1px dashed #475569; margin: 4px 0;">
+            <div class="math-line" style="color: #38bdf8;"><span>Seno θ (Y / Rayo):</span> <span id="mathSin">0</span></div>
+            <div class="math-line" style="color: #60a5fa;"><span>Coseno θ (X / Rayo):</span> <span id="mathCos">0</span></div>
+            <div class="math-line" style="color: #f59e0b;"><span>Tangente θ (Y / X):</span> <span id="mathTan">0</span></div>
+        </div>
+
+        <button id="fireBtn">💥 DISPARAR LÁSER</button>
+        <div id="feedback"></div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('spaceCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Nodos UI
+    const startScreen = document.getElementById('startScreen');
+    const nameInput = document.getElementById('nameInput');
+    const startBtn = document.getElementById('startBtn');
+    const diplomaOverlay = document.getElementById('diploma');
+    const timerBar = document.getElementById('timerBar');
+    
+    const angleSlider = document.getElementById('angleSlider');
+    const hypSlider = document.getElementById('hypSlider');
+    const angleOut = document.getElementById('angleOut');
+    const hypOut = document.getElementById('hypOut');
+    const fireBtn = document.getElementById('fireBtn');
+    const feedback = document.getElementById('feedback');
+    const notaDisplay = document.getElementById('nota');
+    const hitsDisplay = document.getElementById('hits');
+    const displayName = document.getElementById('displayName');
+    const certName = document.getElementById('certName');
+
+    // Nodos Científicos
+    const mathX = document.getElementById('mathX');
+    const mathY = document.getElementById('mathY');
+    const mathPit = document.getElementById('mathPit');
+    const mathSin = document.getElementById('mathSin');
+    const mathCos = document.getElementById('mathCos');
+    const mathTan = document.getElementById('mathTan');
+
+    const startX = 40;
+    const startY = 360;
+    let target = { x: 0, y: 0, radius: 14 };
+    let laserFired = false;
+    
+    let nota = 0.0;
+    let totalHits = 0;
+
+    //******************* Manejo de Tiempos ****************************************
+    let countdownTimer = null;
+    let timeRemaining = 8000; // 8 segundos en milisegundos
+    const maxTime = 8000;
+
+    let audioCtx = null;
+    function initAudio() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    function playTone(freq, type, duration) {
+        try {
+            initAudio();
+            if (!audioCtx) return;
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.value = freq;
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.stop(audioCtx.currentTime + duration);
+        } catch(e) {}
+    }
+
+    startBtn.addEventListener('click', () => {
+        let txt = nameInput.value.trim();
+        if(txt === "") txt = "Cadete Anónimo";
+        displayName.innerText = txt;
+        certName.innerText = txt;
+        
+        initAudio();
+        playTone(440, 'sine', 0.1);
+        startScreen.style.display = "none";
+        
+        generateTarget();
+        updateSimulation();
+    });
+
+    function generateTarget() {
+        target.x = Math.floor(Math.random() * 200) + 140; 
+        target.y = Math.floor(Math.random() * 200) + 80;  
+        feedback.innerText = "";
+        laserFired = false;
+        
+        // Reiniciar e iniciar el reloj de los 4 segundos
+        clearInterval(countdownTimer);
+        timeRemaining = maxTime;
+        timerBar.style.width = "100%";
+        countdownTimer = setInterval(tick, 100);
+    }
+
+    function tick() {
+        if (laserFired || totalHits >= 10) {
+            clearInterval(countdownTimer);
+            return;
+        }
+
+        timeRemaining -= 100;
+        let percentage = (timeRemaining / maxTime) * 100;
+        timerBar.style.width = percentage + "%";
+
+        if (timeRemaining <= 0) {
+            clearInterval(countdownTimer);
+            timeoutLoss();
+        }
+    }
+
+    function timeoutLoss() {
+        laserFired = true;
+        feedback.innerText = "⏰ ¡Tiempo agotado! Siguiente cuadrante.";
+        feedback.style.color = "#ef4444";
+        playTone(180, 'triangle', 0.4);
+
+        // Penalización sutil por no disparar
+        nota = Math.max(0.0, nota - 0.1);
+        totalHits = Math.floor(nota / 0.5);
+        hitsDisplay.innerText = totalHits;
+        notaDisplay.innerText = nota.toFixed(1);
+
+        setTimeout(() => {
+            generateTarget();
+            updateSimulation();
+        }, 1500);
+    }
+
+    function updateSimulation() {
+        const angleDeg = parseInt(angleSlider.value);
+        const hyp = parseInt(hypSlider.value);
+        
+        angleOut.innerText = angleDeg + "°";
+        hypOut.innerText = hyp + "m";
+
+        const angleRad = angleDeg * (Math.PI / 180);
+        const compX = hyp * Math.cos(angleRad);
+        const compY = hyp * Math.sin(angleRad);
+
+        mathX.innerText = compX.toFixed(1);
+        mathY.innerText = compY.toFixed(1);
+        
+        const pitCalculado = (compX*compX + compY*compY);
+        mathPit.innerText = `${Math.round(Math.sqrt(pitCalculado))}m`;
+        
+        const ratioSin = compY / hyp;
+        const ratioCos = compX / hyp;
+        const ratioTan = compY / compX;
+
+        mathSin.innerText = ratioSin.toFixed(3);
+        mathCos.innerText = ratioCos.toFixed(3);
+        mathTan.innerText = ratioTan.toFixed(3);
+
+        const endX = startX + compX;
+        const endY = startY - compY;
+
+        draw(endX, endY);
+    }
+
+    function draw(endX, endY) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.1)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(startX, startY); ctx.lineTo(canvas.width, startY);
+        ctx.moveTo(endX, startY); ctx.lineTo(endX, endY);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(startX, startY); ctx.lineTo(endX, startY); ctx.stroke();
+        
+        ctx.strokeStyle = '#ec4899';
+        ctx.beginPath(); ctx.moveTo(endX, startY); ctx.lineTo(endX, endY); ctx.stroke();
+
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(startX, startY, 22, 0, -parseInt(angleSlider.value) * (Math.PI/180), true); ctx.stroke();
+
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(target.x, target.y, target.radius, 0, 2 * Math.PI); ctx.fill();
+        ctx.strokeStyle = 'rgba(239, 68, 68, 0.3)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(target.x, target.y, target.radius + 5, 0, 2 * Math.PI); ctx.stroke();
+
+        if (laserFired) {
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 6;
+        } else {
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)'; ctx.lineWidth = 3;
+        }
+        ctx.beginPath(); ctx.moveTo(startX, startY); ctx.lineTo(endX, endY); ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath(); ctx.arc(startX, startY, 7, 0, 2 * Math.PI); ctx.fill();
+    }
+
+    function checkImpact() {
+        if (laserFired || totalHits >= 10) return;
+        clearInterval(countdownTimer); // Detener contador en el instante del disparo
+        laserFired = true;
+        
+        playTone(550, 'sawtooth', 0.12);
+
+        const angleRad = parseInt(angleSlider.value) * (Math.PI / 180);
+        const hyp = parseInt(hypSlider.value);
+        
+        const endX = startX + hyp * Math.cos(angleRad);
+        const endY = startY - hyp * Math.sin(angleRad);
+
+        const dist = Math.sqrt(Math.pow(endX - target.x, 2) + Math.pow(endY - target.y, 2));
+
+        updateSimulation();
+
+        if (dist <= target.radius + 6) {
+            feedback.innerText = "🎯 ¡Impacto! Trayectoria perfecta.";
+            feedback.style.color = "#22c55e";
+            
+            setTimeout(() => playTone(523.25, 'sine', 0.08), 0);
+            setTimeout(() => playTone(659.25, 'sine', 0.08), 80);
+            setTimeout(() => playTone(783.99, 'sine', 0.15), 160);
+
+            totalHits += 1;
+            nota = Math.min(5.0, totalHits * 0.5);
+            
+            hitsDisplay.innerText = totalHits;
+            notaDisplay.innerText = nota.toFixed(1);
+
+            setTimeout(() => {
+                if (totalHits >= 10) {
+                    diplomaOverlay.style.display = "flex";
+                    playTone(880, 'sine', 0.2);
+                    setTimeout(() => playTone(1046.5, 'sine', 0.4), 150);
+                } else {
+                    generateTarget();
+                    updateSimulation();
+                }
+            }, 1400);
+        } else {
+            feedback.innerText = "💥 ¡Falló! Reajusta componentes.";
+            feedback.style.color = "#ef4444";
+            
+            playTone(120, 'triangle', 0.35);
+
+            nota = Math.max(0.0, nota - 0.1);
+            totalHits = Math.floor(nota / 0.5);
+            
+            hitsDisplay.innerText = totalHits;
+            notaDisplay.innerText = nota.toFixed(1);
+
+            setTimeout(() => { 
+                generateTarget(); // Regla constructivista: si falla, pasa a la siguiente pantalla tras el feedback
+                updateSimulation(); 
+            }, 1300);
+        }
+    }
+
+    function reiniciarJuego() {
+        clearInterval(countdownTimer);
+        nota = 0.0;
+        totalHits = 0;
+        hitsDisplay.innerText = "0";
+        notaDisplay.innerText = "0.0";
+        diplomaOverlay.style.display = "none";
+        nameInput.value = "";
+        startScreen.style.display = "flex";
+    }
+
+    angleSlider.addEventListener('input', updateSimulation);
+    hypSlider.addEventListener('input', updateSimulation);
+    fireBtn.addEventListener('click', checkImpact);
+</script>
+</body>
+</html>
